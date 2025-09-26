@@ -1,90 +1,96 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Admin Dashboard - Location & Device Logs</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            padding: 30px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            padding: 15px;
-            text-align: left;
-            border: 1px solid #ddd;
-        }
-        th {
-            background-color: #f57c00;
-            color: white;
-        }
-        button {
-            background-color: #d32f2f;
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <title>Offer Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background: #f9f9f9;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #ff6f61;
+      color: white;
+    }
+    tr:hover {
+      background: #f1f1f1;
+    }
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      color: red;
+    }
+    .delete-btn:hover {
+      color: darkred;
+    }
+  </style>
 </head>
 <body>
-    <h1>User Location & Device Logs (Demo)</h1>
-    <table>
-        <thead>
-            <tr>
-                <th>Latitude</th>
-                <th>Longitude</th>
-                <th>Status</th>
-                <th>Date & Time</th>
-                <th>Battery</th>
-                <th>User-Agent</th>
-                <th>Platform</th>
-                <th>Language</th>
-                <th>Timezone</th>
-                <th>Delete</th>
-            </tr>
-        </thead>
-        <tbody id="logTable">
-        </tbody>
-    </table>
+  <h2>📊 Offer Dashboard</h2>
+  <table id="dashboardTable">
+    <thead>
+      <tr>
+        <th>Phone</th>
+        <th>Location</th>
+        <th>Battery</th>
+        <th>Time</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Data rows will be added here -->
+    </tbody>
+  </table>
 
-<script>
-    const logs = JSON.parse(localStorage.getItem('logs') || '[]');
-    const tableBody = document.getElementById('logTable');
+  <script>
+    function loadData() {
+      let submissions = JSON.parse(localStorage.getItem("offers") || "[]");
+      let tbody = document.querySelector("#dashboardTable tbody");
+      tbody.innerHTML = "";
 
-    function addRow(data) {
-        const row = document.createElement('tr');
+      submissions.forEach((entry, index) => {
+        let row = document.createElement("tr");
+
         row.innerHTML = `
-            <td>${data.latitude}</td>
-            <td>${data.longitude}</td>
-            <td>${data.status}</td>
-            <td>${data.timestamp}</td>
-            <td>${data.batteryLevel}</td>
-            <td style="max-width: 200px; overflow-wrap: break-word;">${data.userAgent}</td>
-            <td>${data.platform}</td>
-            <td>${data.language}</td>
-            <td>${data.timezone}</td>
-            <td><button onclick="deleteRow(this)">Delete</button></td>
+          <td>${entry.phone}</td>
+          <td>${entry.location}</td>
+          <td>${entry.battery}</td>
+          <td>${entry.time}</td>
+          <td><button class="delete-btn" onclick="deleteEntry(${index})">🗑️</button></td>
         `;
-        tableBody.appendChild(row);
+
+        tbody.appendChild(row);
+      });
     }
 
-    function deleteRow(btn) {
-        const row = btn.parentNode.parentNode;
-        const index = Array.from(row.parentNode.children).indexOf(row);
-        row.parentNode.removeChild(row);
-
-        logs.splice(index, 1);
-        localStorage.setItem('logs', JSON.stringify(logs));
+    function deleteEntry(index) {
+      let submissions = JSON.parse(localStorage.getItem("offers") || "[]");
+      submissions.splice(index, 1);
+      localStorage.setItem("offers", JSON.stringify(submissions));
+      loadData();
     }
 
-    logs.forEach(data => addRow(data));
-</script>
-
-
+    // Load data when page opens
+    loadData();
+  </script>
 </body>
 </html>
